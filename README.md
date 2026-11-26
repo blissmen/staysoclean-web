@@ -1,0 +1,1 @@
+# staysoclean-web\n\nRepository initialized for the Stay So Clean web project.\n
