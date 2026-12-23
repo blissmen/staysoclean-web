@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import {
   ShieldCheck,
   Sparkles,
@@ -24,6 +24,9 @@ import {
   BadgeCheck,
   Info
 } from 'lucide-react';
+
+const HCP_BOOKING_URL =
+  'https://book.housecallpro.com/book/StaySo-Clean-Solutions-llc/fde59254419d42ea873b0f791b03f4d5?v2=true';
 
 // ============================================================================
 // CUSTOM BRAND LOGO COMPONENT (STAYSO CLEAN SOLUTIONS)
@@ -296,7 +299,7 @@ const SERVICE_AREAS = [
     name: 'Fort Bliss & Northeast',
     zips: '79904, 79906, 79924, 79934',
     highlight: 'PCS & Military Family Hub',
-    notes: '15% Military & Veteran discount automatically applied. Guaranteed to meet on-post and off-post PCS inspection checklists.'
+    notes: '10% Military & Veteran discount automatically applied. Guaranteed to meet on-post and off-post PCS inspection checklists.'
   },
   {
     id: 'westside',
@@ -323,7 +326,7 @@ const FAQS = [
   {
     question: 'How does your Fort Bliss PCS & Military Discount work?',
     answer:
-      'As a veteran-owned and operated business, we proudly offer 15% off any service for Active Duty Military, Veterans, Reserves/National Guard, and El Paso First Responders. Simply toggle the discount in our quote calculator or mention it when booking.'
+      'As a veteran-owned and operated business, we proudly offer 10% off any service for Active Duty Military, Veterans, Reserves/National Guard, and El Paso First Responders. Simply toggle the discount in our quote calculator or mention it when booking.'
   },
   {
     question: 'Are your cleaners background-checked and insured?',
@@ -352,6 +355,28 @@ const FAQS = [
 // ============================================================================
 
 export default function App() {
+  useEffect(() => {
+    const scriptId = 'housecall-pro-online-booking-script';
+
+    if (document.getElementById(scriptId)) return;
+
+    const script = document.createElement('script');
+    script.id = scriptId;
+    script.async = true;
+    script.src =
+      'https://online-booking.housecallpro.com/script.js?token=fde59254419d42ea873b0f791b03f4d5&orgName=StaySo-Clean-Solutions-llc';
+    document.body.appendChild(script);
+  }, []);
+
+  const openHousecallBooking = () => {
+    if (window.HCPWidget?.openModal) {
+      window.HCPWidget.openModal();
+      return;
+    }
+
+    window.open(HCP_BOOKING_URL, '_blank', 'noopener,noreferrer');
+  };
+
   // Navigation & Modal State
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -422,7 +447,7 @@ export default function App() {
     const frequencySavings = Math.round(subtotal * effectiveFreqDiscount);
     const afterFreqTotal = subtotal - frequencySavings;
 
-    const militarySavings = militaryDiscount ? Math.round(afterFreqTotal * 0.15) : 0;
+    const militarySavings = militaryDiscount ? Math.round(afterFreqTotal * 0.1) : 0;
     const finalTotal = Math.max(85, afterFreqTotal - militarySavings);
 
     const baseHours =
@@ -473,7 +498,7 @@ export default function App() {
           </div>
           <div className="flex items-center gap-4 ml-auto sm:ml-0">
             <span className="text-[#F2B21B] font-semibold hidden md:inline">
-              15% Off Military & First Responders
+              10% Off Military & First Responders
             </span>
             <a
               href="tel:+19152921052"
@@ -689,7 +714,7 @@ export default function App() {
                 <div className="flex items-center gap-2">
                   <BadgeCheck className="w-5 h-5 text-[#F2B21B] shrink-0" />
                   <span className="text-xs sm:text-sm font-medium text-[#F8F4EC]">
-                    15% Military Off
+                    10% Military Off
                   </span>
                 </div>
               </div>
@@ -775,7 +800,7 @@ export default function App() {
                     <div className="flex items-center gap-2.5">
                       <Star className="w-4 h-4 text-[#F2B21B] fill-[#F2B21B] shrink-0" />
                       <span className="text-xs font-bold text-[#03254C]">
-                        Military / Veteran / First Responder (15% Off)
+                        Military / Veteran / First Responder (10% Off)
                       </span>
                     </div>
                     <input
@@ -1148,7 +1173,7 @@ export default function App() {
                     </div>
                     <div>
                       <div className="font-bold text-sm text-[#F2B21B]">
-                        Apply 15% Military, Veteran &amp; First Responder Discount
+                        Apply 10% Military, Veteran &amp; First Responder Discount
                       </div>
                       <div className="text-xs text-[#F8F4EC]/70">
                         Honoring Fort Bliss service members, veterans, police, fire &amp; EMS
@@ -1162,7 +1187,7 @@ export default function App() {
                         : 'bg-[#021B38] text-[#F8F4EC] border border-white/20'
                     }`}
                   >
-                    {militaryDiscount ? 'Applied ✓' : 'Apply 15%'}
+                    {militaryDiscount ? 'Applied ✓' : 'Apply 10%'}
                   </div>
                 </button>
               </div>
@@ -1228,7 +1253,7 @@ export default function App() {
 
                 {quoteBreakdown.militarySavings > 0 && (
                   <div className="flex justify-between text-[#B47E06] font-bold">
-                    <span>Veteran / Military / First Responder (15%)</span>
+                    <span>Veteran / Military / First Responder (10%)</span>
                     <span>-${quoteBreakdown.militarySavings}</span>
                   </div>
                 )}
@@ -1260,22 +1285,22 @@ export default function App() {
               </div>
 
               {/* Book Action Button */}
-              <a
-                href="tel:+19152921052"
-                className={`w-full py-4 px-6 rounded-xl font-extrabold text-base shadow-lg flex items-center justify-center gap-2 transition-all ${
+              <button
+                type="button"
+                data-token="fde59254419d42ea873b0f791b03f4d5"
+                data-orgname="StaySo-Clean-Solutions-llc"
+                className={`hcp-button w-full py-4 px-6 rounded-xl font-extrabold text-base shadow-lg flex items-center justify-center gap-2 transition-all ${
                   quoteBreakdown.requiresEstimate
                     ? 'bg-[#F2B21B] hover:bg-[#E0A110] text-[#03254C] shadow-[#F2B21B]/25'
                     : 'bg-[#0B877D] hover:bg-[#09726A] text-white shadow-[#0B877D]/25'
                 }`}
+                onClick={openHousecallBooking}
               >
                 <Calendar className="w-5 h-5" />
-                {quoteBreakdown.requiresEstimate
-                  ? 'Call for a Custom Estimate'
-                  : 'Call to Schedule'}
-              </a>
-
+                Book Online
+              </button>
               <p className="text-center text-xs text-[#03254C]/60 mt-3">
-                Call (915) 292-1052 to confirm pricing and availability.
+                Complete your booking securely through Housecall Pro.
               </p>
             </div>
           </div>
@@ -1587,11 +1612,11 @@ export default function App() {
               </li>
               <li>
                 <a
-                  href="mailto:clbjng255@gmail.com"
+                  href="mailto:info@staysoclean.com"
                   className="flex items-center gap-2.5 hover:text-[#F2B21B] transition-colors break-all"
                 >
                   <Mail className="w-4 h-4 text-[#0B877D] shrink-0" />
-                  clbjng255@gmail.com
+                  info@staysoclean.com
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
